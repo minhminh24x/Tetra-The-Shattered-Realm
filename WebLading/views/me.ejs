@@ -3,99 +3,189 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebLading - <%= user.username %></title>
+    <title>Hồ sơ <%= user.username %> — Tetra: The Shattered Realm</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="topbar">
-        <div>
-          <div class="brand">WebLading</div>
-          <div class="subtitle">Trang xem dữ liệu nhân vật (không cho tương tác)</div>
+    <%- include("partials/navbar") %>
+
+    <%
+      const hasGem = (name) => (user.collectedGems || []).some((g) => String(g).toLowerCase() === name.toLowerCase());
+      const hasBoss = (name) => (user.defeatedBosses || []).some((b) => String(b).toLowerCase() === name.toLowerCase());
+      const hpPct = user.hp?.max ? Math.min(100, Math.max(0, Math.round((user.hp.current / user.hp.max) * 100))) : 0;
+      const mpPct = user.mp?.max ? Math.min(100, Math.max(0, Math.round((user.mp.current / user.mp.max) * 100))) : 0;
+      const gems = [
+        { key: 'Earth', label: 'Earth Gem', realm: 'Rannoch', color: '#d97706' },
+        { key: 'Water', label: 'Water Gem', realm: 'Scylla', color: '#06b6d4' },
+        { key: 'Fire',  label: 'Fire Gem',  realm: 'Monstrosity', color: '#f97316' },
+        { key: 'Wind',  label: 'Wind Gem',  realm: 'Sanctyrix', color: '#10b981' }
+      ];
+      const bosses = [
+        { key: 'Rannoch',     label: 'Rannoch (Earth Titan)' },
+        { key: 'Scylla',      label: 'Scylla (Water Hydra)' },
+        { key: 'Monstrosity', label: 'Monstrosity (Fire Beast)' },
+        { key: 'Sanctyrix',   label: 'Sanctyrix (Air Angel)' },
+        { key: 'Malakor',     label: 'Malakor (Void Emperor)' }
+      ];
+    %>
+
+    <main class="section" style="padding-top:38px;">
+      <div class="container">
+        <!-- PROFILE BANNER -->
+        <section class="profile-banner">
+          <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <div class="avatar-hex"><%= String(user.username || 'V').charAt(0).toUpperCase() %></div>
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h1 class="font-display" style="margin:0; font-size:1.75rem;"><%= user.username %></h1>
+                <span class="status-pill" style="color:var(--gold); border-color:rgba(234,179,84,0.4);">
+                  Level <%= user.level %> Vessel
+                </span>
+                <% if (user.tetraCoreRestored) { %>
+                  <span class="status-pill" style="color:#c4b5fd; border-color:rgba(168,85,247,0.5);">
+                    ★ Tetra Core Restored
+                  </span>
+                <% } %>
+              </div>
+              <div style="color:var(--muted); font-size:0.88rem; margin-top:6px; display:flex; gap:16px; flex-wrap:wrap;">
+                <span>Nguồn dữ liệu: <strong style="color:#fff;"><%= user.source === 'mongo' ? 'MongoDB Atlas' : 'Local Profile' %></strong></span>
+                <span>Vị trí hiện tại: <strong class="mono" style="color:var(--cyan);"><%= user.currentScene %></strong></span>
+                <span>Thời gian chơi: <strong class="mono" style="color:#fff;"><%= user.totalPlayTimeFormatted %></strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="/download" class="btn btn-gold btn-sm">⬇ Tải Game</a>
+            <a href="/api/me" class="btn btn-outline btn-sm mono" target="_blank">JSON API</a>
+          </div>
+        </section>
+
+        <!-- SUMMARY KPIS -->
+        <div class="grid-4" style="margin-bottom:22px;">
+          <div class="stat-tile">
+            <div class="stat-tile-label">Điểm số (Score)</div>
+            <div class="stat-tile-value" style="color:var(--gold);"><%= (user.score || 0).toLocaleString('en-US') %></div>
+            <div class="stat-tile-sub">Điểm xếp hạng tổng</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Vàng (Gold)</div>
+            <div class="stat-tile-value"><%= (user.coin || 0).toLocaleString('en-US') %></div>
+            <div class="stat-tile-sub">Dùng tại Shop Hub</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Quái đã tiêu diệt</div>
+            <div class="stat-tile-value"><%= user.enemiesKilled || 0 %></div>
+            <div class="stat-tile-sub">Tổng lượt hạ gục</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Điểm tiềm năng dư</div>
+            <div class="stat-tile-value" style="color:var(--cyan);"><%= user.unspentStatPoints || 0 %></div>
+            <div class="stat-tile-sub">Cộng vào STR/AGI/DEF/INT</div>
+          </div>
         </div>
-        <form method="POST" action="/logout">
-          <button class="button secondary" type="submit">Đăng xuất</button>
-        </form>
-      </div>
 
-      <div class="grid">
-        <div class="card">
-          <div class="sectionTitle">Thông tin</div>
-          <div class="kv">
-            <div class="k">Username</div>
-            <div class="v mono"><%= user.username %></div>
-          </div>
-          <div class="kv">
-            <div class="k">Display name</div>
-            <div class="v"><%= user.displayName || "-" %></div>
-          </div>
-          <div class="kv">
-            <div class="k">Level</div>
-            <div class="v"><%= user.level ?? "-" %></div>
-          </div>
-          <div class="kv">
-            <div class="k">EXP</div>
-            <div class="v"><%= user.exp ?? "-" %></div>
-          </div>
-          <div class="kv">
-            <div class="k">Coin</div>
-            <div class="v"><%= user.coin ?? "-" %></div>
-          </div>
-        </div>
+        <!-- VITALS & GEMS -->
+        <div class="grid-2" style="margin-bottom:22px;">
+          <section class="card">
+            <h2 class="font-display" style="margin:0 0 18px; font-size:1.25rem;">Sinh Lực &amp; Tiến Trình Cấp Độ</h2>
 
-        <div class="card">
-          <div class="sectionTitle">HP / MP</div>
-          <div class="barBlock">
-            <div class="barLabel">
-              <span>HP</span>
-              <span class="mono"><%= user.hp?.current ?? 0 %> / <%= user.hp?.max ?? 0 %></span>
+            <div class="bar-block">
+              <div class="bar-header">
+                <span style="color:#fda4af;">HP (Health)</span>
+                <span class="mono"><%= user.hp.current %> / <%= user.hp.max %> (<%= hpPct %>%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-hp" style="width: <%= hpPct %>%"></div>
+              </div>
             </div>
-            <div class="bar">
-              <div
-                class="barFill hp"
-                style="width: <%= user.hp?.max ? Math.min(100, Math.max(0, (user.hp.current / user.hp.max) * 100)) : 0 %>%"
-              ></div>
-            </div>
-          </div>
 
-          <div class="barBlock">
-            <div class="barLabel">
-              <span>Mana</span>
-              <span class="mono"><%= user.mp?.current ?? 0 %> / <%= user.mp?.max ?? 0 %></span>
+            <div class="bar-block">
+              <div class="bar-header">
+                <span style="color:#67e8f9;">MP (Mana)</span>
+                <span class="mono"><%= user.mp.current %> / <%= user.mp.max %> (<%= mpPct %>%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-mp" style="width: <%= mpPct %>%"></div>
+              </div>
             </div>
-            <div class="bar">
-              <div
-                class="barFill mp"
-                style="width: <%= user.mp?.max ? Math.min(100, Math.max(0, (user.mp.current / user.mp.max) * 100)) : 0 %>%"
-              ></div>
-            </div>
-          </div>
-        </div>
 
-        <div class="card wide">
-          <div class="sectionTitle">Chỉ số (Stats)</div>
-          <% const entries = user.stats ? Object.entries(user.stats) : []; %>
-          <% if (!entries.length) { %>
-            <div class="muted">Không có dữ liệu stats.</div>
-          <% } else { %>
-            <div class="statsGrid">
-              <% entries.forEach(([key, val]) => { %>
-                <div class="stat">
-                  <div class="statKey mono"><%= key %></div>
-                  <div class="statVal"><%= val %></div>
+            <div class="bar-block">
+              <div class="bar-header">
+                <span style="color:var(--gold);">EXP · Level <%= user.level %></span>
+                <span class="mono"><%= user.exp %> / <%= user.nextLevelExp %> (<%= user.expProgressPercent %>%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-exp" style="width: <%= user.expProgressPercent %>%"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h2 class="font-display" style="margin:0; font-size:1.25rem;">4 Viên Ngọc Nguyên Tố</h2>
+              <span class="mono" style="color:var(--gold); font-weight:700;"><%= user.collectedGems.length %> / 4</span>
+            </div>
+
+            <div class="gem-grid">
+              <% gems.forEach((g) => { const owned = hasGem(g.key); %>
+                <div class="gem-slot <%= owned ? 'collected' : '' %>" style="--gem-color: <%= g.color %>;">
+                  <div class="gem-orb"></div>
+                  <div style="font-weight:700; font-size:0.84rem; margin-top:10px;"><%= g.label %></div>
+                  <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
+                    <%= owned ? 'Đã sở hữu' : 'Chưa mở' %>
+                  </div>
                 </div>
               <% }) %>
             </div>
-          <% } %>
+          </section>
         </div>
-      </div>
 
-      <div class="footer">
-        <div class="muted">
-          API JSON: <a href="/api/me" class="link mono">/api/me</a>
+        <!-- RPG STATS & BOSSES -->
+        <div class="grid-2">
+          <section class="card">
+            <h2 class="font-display" style="margin:0 0 18px; font-size:1.25rem;">Chỉ Số Chiến Đấu (RPG Stats)</h2>
+            <div class="grid-2" style="gap:12px;">
+              <div class="stat-tile">
+                <div class="stat-tile-label">STR (Strength)</div>
+                <div class="stat-tile-value"><%= user.derived.totalSTR %></div>
+                <div class="stat-tile-sub">Gốc <%= user.baseStats.STR %> + <%= user.extraStats.STR %> · (+<%= user.derived.bonusMeleeDamage %> Melee DMG)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">AGI (Agility)</div>
+                <div class="stat-tile-value"><%= user.derived.totalAGI %></div>
+                <div class="stat-tile-sub">Crit <%= user.derived.critRatePercent %>% · +<%= user.derived.attackSpeedBonus %>% Atk Spd</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">DEF (Defense)</div>
+                <div class="stat-tile-value"><%= user.derived.totalDEF %></div>
+                <div class="stat-tile-sub">Gốc <%= user.baseStats.DEF %> + <%= user.extraStats.DEF %> · Max HP <%= user.derived.maxHP %></div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">INT (Intelligence)</div>
+                <div class="stat-tile-value"><%= user.derived.totalINT %></div>
+                <div class="stat-tile-sub">Hồi <%= user.derived.manaRegen %> MP/giây · Max MP <%= user.derived.maxMP %></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="font-display" style="margin:0 0 18px; font-size:1.25rem;">Hộ Vệ Đã Chinh Phục</h2>
+            <div style="display:grid; gap:10px;">
+              <% bosses.forEach((b) => { const slain = hasBoss(b.key); %>
+                <div class="kbd-row" style="<%= slain ? 'border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08);' : '' %>">
+                  <span style="font-weight:600; color:<%= slain ? '#fff' : 'var(--muted)' %>;"><%= b.label %></span>
+                  <span class="mono" style="font-size:0.78rem; font-weight:700; color:<%= slain ? 'var(--success)' : 'var(--muted)' %>;">
+                    <%= slain ? '✓ ĐÃ HẠ GỤC' : 'CHƯA CHINH PHỤC' %>
+                  </span>
+                </div>
+              <% }) %>
+            </div>
+          </section>
         </div>
       </div>
-    </div>
+    </main>
+
+    <%- include("partials/footer") %>
   </body>
 </html>
-

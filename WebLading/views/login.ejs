@@ -3,61 +3,108 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebLading - Đăng nhập</title>
+    <title>Đăng nhập — Tetra: The Shattered Realm</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="container">
-      <nav class="nav-landing">
-        <a href="/#intro" class="nav-link" id="nav-intro">Cốt Truyện Huyền Thoại</a>
-        <a href="/download" class="nav-link" id="nav-download">Tải Game Ngay</a>
-        <a href="/login" class="nav-link" id="nav-login">Đăng nhập</a>
-      </nav>
-      
-      <div class="card" style="margin-top: 40px;">
-        <div class="header">
-          <div class="brand">WebLading</div>
-          <div class="subtitle">Đăng nhập để xem dữ liệu nhân vật (read-only)</div>
-        </div>
+    <%- include("partials/navbar") %>
 
-        <% if (error) { %>
-          <div class="alert"><%= error %></div>
-        <% } %>
+    <main class="container auth-wrapper">
+      <div class="auth-shell">
+        <aside class="auth-aside">
+          <div>
+            <span class="status-pill">
+              <span class="user-dot" style="background: <%= mongoEnabled ? 'var(--success)' : 'var(--gold)' %>;"></span>
+              <%= mongoEnabled ? 'MongoDB Atlas Cloud Sync' : 'Local Demo Mode' %>
+            </span>
+            <h2>Chào mừng trở lại, The Vessel</h2>
+            <p style="color:var(--text-soft); margin:0; font-size:0.94rem;">
+              Đăng nhập cùng một tài khoản với game Unity để theo dõi chỉ số chiến đấu, bộ sưu tập 4 Viên Ngọc Nguyên Tố và thứ hạng của bạn.
+            </p>
 
-        <form method="POST" action="/login" class="form">
-          <label class="label">
-            Username
-            <input name="username" class="input" placeholder="demo" autocomplete="username" required />
-          </label>
-
-          <label class="label">
-            Password
-            <input
-              name="password"
-              type="password"
-              class="input"
-              placeholder="demo123"
-              autocomplete="current-password"
-              required
-            />
-          </label>
-
-          <button type="submit" class="button">Đăng nhập</button>
-
-          <div class="hint">
-            <% if (mongoEnabled) { %>
-              Đang dùng MongoDB (dữ liệu thật từ game).
-            <% } else { %>
-              Tài khoản mẫu: <span class="mono">demo / demo123</span>
-            <% } %>
+            <ul class="auth-checklist">
+              <li><span class="icon">✦</span> Đồng bộ thời gian thực Level, EXP, HP/MP và 4 chỉ số STR/AGI/DEF/INT.</li>
+              <li><span class="icon">✦</span> Bảo mật mật khẩu bằng chuẩn mã hóa PBKDF2-SHA256 tương thích Unity &amp; Web.</li>
+              <li><span class="icon">✦</span> Theo dõi tiến độ hạ Boss và khôi phục Tetra Core mọi lúc, mọi nơi.</li>
+            </ul>
           </div>
-        </form>
+
+          <div style="margin-top:28px; padding-top:18px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--muted);">
+            Tài khoản trải nghiệm nhanh (Local): <span class="mono" style="color:var(--gold);">demo / demo123</span>
+          </div>
+        </aside>
+
+        <section class="auth-panel">
+          <div class="auth-tabs">
+            <a href="/login" class="auth-tab active">Đăng nhập</a>
+            <a href="/register" class="auth-tab">Đăng ký mới</a>
+          </div>
+
+          <% if (success) { %>
+            <div class="alert alert-success"><%= success %></div>
+          <% } %>
+
+          <% if (error) { %>
+            <div class="alert alert-error"><%= error %></div>
+          <% } %>
+
+          <form method="POST" action="/login" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="username">Tên đăng nhập (Username)</label>
+              <input
+                id="username"
+                name="username"
+                class="form-input"
+                value="<%= username %>"
+                placeholder="Nhập username của bạn"
+                autocomplete="username"
+                required
+                autofocus
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Mật khẩu</label>
+              <div class="input-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  class="form-input"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                  required
+                  style="padding-right: 68px;"
+                />
+                <button type="button" class="toggle-pass" data-toggle-target="password">Hiện</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-full" style="margin-top:6px;">
+              Đăng nhập vào Hồ sơ
+            </button>
+          </form>
+
+          <p style="text-align:center; font-size:0.86rem; color:var(--muted); margin:22px 0 0;">
+            Chưa có tài khoản Vessel?
+            <a href="/register" style="color:var(--gold); font-weight:700;">Đăng ký ngay</a>
+          </p>
+        </section>
       </div>
-      
-      <footer class="footer" style="justify-content: center; opacity: 0.4; margin-top: 100px; padding-bottom: 40px;">
-        <p>&copy; 2026 Tetra: The Shattered Realm. Too powerful for mortal hardware.</p>
-      </footer>
-    </div>
+    </main>
+
+    <%- include("partials/footer") %>
+
+    <script>
+      document.querySelectorAll('[data-toggle-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-target'));
+          if (!input) return;
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.textContent = isPwd ? 'Ẩn' : 'Hiện';
+        });
+      });
+    </script>
   </body>
 </html>
-

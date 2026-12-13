@@ -3,24 +3,51 @@
     {
       "id": "u_demo",
       "username": "demo",
-      "displayName": "Demo Player",
+      "displayName": "The Vessel (Demo)",
+      "email": "vessel@aethelgard.realm",
       "passwordHash": "$2b$10$UJCNwDDXhqPi2ep50pEW6e171./ve8tayu7ClYTDzWX8xIvGk0i2y",
       "createdAt": "2026-03-18T00:00:00.000Z",
-      "lastLoginAt": null,
-      "level": 12,
-      "exp": 3450,
-      "coin": 9876,
-      "hp": { "current": 320, "max": 450 },
-      "mp": { "current": 80, "max": 120 },
-      "stats": {
-        "strength": 25,
-        "agility": 18,
-        "intelligence": 14,
-        "defense": 22,
-        "criticalRate": 0.12,
-        "criticalDamage": 1.5
-      }
+      "lastLoginAt": "2026-12-13T16:28:46.923Z",
+      "level": 7,
+      "currentMapLevel": 4,
+      "currentScene": "map3",
+      "exp": 2980,
+      "unspentStatPoints": 2,
+      "coin": 1240,
+      "score": 8450,
+      "enemiesKilled": 164,
+      "totalPlayTime": 4620,
+      "hp": {
+        "current": 185,
+        "max": 210
+      },
+      "mp": {
+        "current": 78,
+        "max": 105
+      },
+      "baseStats": {
+        "DEF": 160,
+        "INT": 80,
+        "STR": 10,
+        "AGI": 5
+      },
+      "extraStats": {
+        "DEF": 5,
+        "INT": 5,
+        "STR": 6,
+        "AGI": 4
+      },
+      "collectedGems": [
+        "Earth",
+        "Water",
+        "Fire"
+      ],
+      "defeatedBosses": [
+        "Rannoch",
+        "Scylla",
+        "Monstrosity"
+      ],
+      "tetraCoreRestored": false
     }
   ]
 }
-

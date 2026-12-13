@@ -35,6 +35,9 @@ public class PlayerCombat : MonoBehaviour
   float cooldownTimer;
   int attackIndex = 0;
 
+  private float _damageBuffMultiplier = 1f;
+  private float _damageBuffEndTime = 0f;
+
   // =========================
   // UNITY LIFECYCLE
   // =========================
@@ -53,14 +56,13 @@ public class PlayerCombat : MonoBehaviour
     input.Player.Attack.started += OnNormalAttack;
 
     // Skill modifier (Q)
-    input.Player.SkillModifier.started += _ => TryUseSkill(AttackMode.FireSkill);
+    input.Player.SkillModifier.started += OnSkillModifier;
   }
 
   void OnDisable()
   {
     input.Player.Attack.started -= OnNormalAttack;
-
-    input.Player.SkillModifier.started -= _ => TryUseSkill(AttackMode.FireSkill);
+    input.Player.SkillModifier.started -= OnSkillModifier;
 
     input.Player.Disable();
   }
@@ -69,11 +71,24 @@ public class PlayerCombat : MonoBehaviour
   {
     cooldownTimer -= Time.deltaTime;
 
+    if (_damageBuffEndTime > 0f && Time.time >= _damageBuffEndTime)
+    {
+      _damageBuffMultiplier = 1f;
+      _damageBuffEndTime = 0f;
+    }
+
     // reset combo nếu quá thời gian
     if (attackIndex > 0 && Time.time - lastAttackTime > comboResetTime)
     {
       ResetCombo();
     }
+  }
+
+  /// <summary>Áp dụng buff sát thương tạm thời (ví dụ Elixir +10% Damage).</summary>
+  public void ApplyDamageBuff(float multiplier, float duration)
+  {
+    _damageBuffMultiplier = Mathf.Max(1f, multiplier);
+    _damageBuffEndTime = Time.time + duration;
   }
 
   // =========================
@@ -89,6 +104,11 @@ public class PlayerCombat : MonoBehaviour
     DoAttack();
   }
 
+  void OnSkillModifier(InputAction.CallbackContext ctx)
+  {
+    TryUseSkill(AttackMode.FireSkill);
+  }
+
   // Dùng chiêu bằng Q
   void TryUseSkill(AttackMode mode)
   {
@@ -97,7 +117,6 @@ public class PlayerCombat : MonoBehaviour
     PlayerHealth health = GetComponent<PlayerHealth>();
     if (health != null && !health.UseMana(20))
     {
-      // Không đủ mana
       return;
     }
 
@@ -117,11 +136,18 @@ public class PlayerCombat : MonoBehaviour
     if (attackIndex > maxCombo)
       attackIndex = 1;
 
-    animator.SetInteger("attackIndex", attackIndex);
-    animator.SetTrigger("attack");
+    if (animator != null)
+    {
+      animator.SetInteger("attackIndex", attackIndex);
+      animator.SetTrigger("attack");
+    }
 
     lastAttackTime = Time.time;
-    cooldownTimer = baseCooldown;
+
+    // GDD: Attack Cooldown giảm theo AGI (min 0.2s)
+    int totalAGI = stats != null ? (stats.baseAGI + stats.extraAGI) : 0;
+    float scaledCooldown = Mathf.Max(0.2f, baseCooldown - (totalAGI * 0.005f));
+    cooldownTimer = scaledCooldown;
   }
 
   // =========================
@@ -132,14 +158,19 @@ public class PlayerCombat : MonoBehaviour
   public void ResetCombo()
   {
     attackIndex = 0;
-    animator.SetInteger("attackIndex", 0);
-    animator.ResetTrigger("attack");
+    if (animator != null)
+    {
+      animator.SetInteger("attackIndex", 0);
+      animator.ResetTrigger("attack");
+    }
     currentAttackMode = AttackMode.Normal;
   }
 
   // GỌI Ở FRAME CHÉM
   public void DealDamage(float multiplier)
   {
+    if (attackPoint == null) return;
+
     Collider2D[] hits = Physics2D.OverlapCircleAll(
         attackPoint.position,
         attackRange,
@@ -154,13 +185,13 @@ public class PlayerCombat : MonoBehaviour
       int dmg = CalculateDamage(out crit);
       dmg = Mathf.RoundToInt(dmg * multiplier);
 
-      // Quái thường
+      // Quái thường & Boss dùng EnemyHealth
       if (hit.TryGetComponent(out EnemyHealth enemy))
       {
-        enemy.TakeDamage(dmg);
+        enemy.TakeDamage(dmg, crit);
       }
 
-      // Boss
+      // Boss dùng BossHealth
       if (hit.TryGetComponent(out BossHealth boss))
       {
         boss.TakeDamage(dmg, crit);
@@ -173,8 +204,11 @@ public class PlayerCombat : MonoBehaviour
   // =========================
   int CalculateDamage(out bool crit)
   {
-    int dmg = baseDamage + stats.bonusDamage;
-    crit = Random.value < stats.critRate;
+    int bonus = stats != null ? stats.bonusDamage : 0;
+    float critChance = stats != null ? stats.critRate : 0.05f;
+
+    int dmg = Mathf.RoundToInt((baseDamage + bonus) * _damageBuffMultiplier);
+    crit = Random.value < critChance;
     if (crit) dmg = Mathf.RoundToInt(dmg * 1.5f);
     return dmg;
   }

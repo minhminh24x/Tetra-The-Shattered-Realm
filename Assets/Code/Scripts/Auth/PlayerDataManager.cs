@@ -1,13 +1,28 @@
-using UnityEngine;
+using System;
+using System.Threading.Tasks;
 using MongoDB.Driver;
-using UnityEngine.SceneManagement;
+using UnityEngine;
 
 public class PlayerDataManager : MonoBehaviour
 {
+    public static PlayerDataManager Instance { get; private set; }
+
     [Header("Auto Save")]
     public float autoSaveInterval = 60f;
 
-    float _timer;
+    private float _timer;
+    private bool _isSaving;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
 
     void Update()
     {
@@ -18,7 +33,7 @@ public class PlayerDataManager : MonoBehaviour
         _timer += Time.deltaTime;
         if (_timer >= autoSaveInterval)
         {
-            _timer = 0;
+            _timer = 0f;
             SaveProgress();
         }
     }
@@ -26,14 +41,22 @@ public class PlayerDataManager : MonoBehaviour
     // === GỌI TỪ BẤT KỲ ĐÂU ===
     public async void SaveProgress()
     {
-        if (!GameSession.IsLoggedIn) return;
+        await SaveProgressAsync();
+    }
 
+    public async Task<bool> SaveProgressAsync()
+    {
+        if (!GameSession.IsLoggedIn) return false;
+        if (_isSaving) return false;
+
+        var db = MongoDbManager.Instance;
+        if (db == null || !db.IsConnected) return false;
+
+        _isSaving = true;
         try
         {
-            var db = MongoDbManager.Instance;
             var doc = GameSession.ToDocument();
 
-            // Tìm và update, nếu chưa có thì insert
             var filter = Builders<ProgressDocument>.Filter.Eq(p => p.UserId, GameSession.UserId);
             var existing = await db.Progress.Find(filter).FirstOrDefaultAsync();
 
@@ -47,15 +70,26 @@ public class PlayerDataManager : MonoBehaviour
                 await db.Progress.InsertOneAsync(doc);
             }
 
-            Debug.Log("<color=green>✔ Đã lưu tiến trình!</color>");
+            Debug.Log("<color=green>[CloudSave] ✔ Đã lưu tiến trình lên MongoDB!</color>");
+            return true;
         }
-        catch (System.Exception e)
+        catch (Exception e)
         {
-            Debug.LogWarning("Lưu thất bại: " + e.Message);
+            Debug.LogWarning("[CloudSave] Lưu thất bại: " + e.Message);
+            return false;
+        }
+        finally
+        {
+            _isSaving = false;
         }
     }
 
-    // Save khi thoát game
+    void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+            SaveProgress();
+    }
+
     void OnApplicationQuit()
     {
         SaveProgress();

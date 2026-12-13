@@ -25,33 +25,63 @@ public class GemManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        LoadFromPrefs();
+        if (GameSession.IsLoggedIn)
+            SyncFromGameSession();
+        else
+            LoadFromPrefs();
     }
 
     // ─── Public API ───────────────────────────────────────────────────────────
+
+    /// <summary>Đồng bộ trạng thái 4 viên ngọc từ Cloud Save (GameSession).</summary>
+    public void SyncFromGameSession()
+    {
+        for (int i = 0; i < GEM_COUNT; i++)
+        {
+            GemType type = (GemType)i;
+            bool collected = GameSession.HasGem(type);
+            gemsCollected[i] = collected;
+            PlayerPrefs.SetInt(PREF_PREFIX + i, collected ? 1 : 0);
+        }
+        PlayerPrefs.Save();
+        RefreshAllPedestals();
+        CheckAllGemsCollected();
+    }
 
     /// <summary>Đánh dấu một viên ngọc đã được thu thập.</summary>
     public void CollectGem(GemData gemData)
     {
         if (gemData == null) return;
+        CollectGemByType(gemData.gemType, gemData.gemName);
+    }
 
-        int idx = (int)gemData.gemType;
+    /// <summary>Thu thập ngọc trực tiếp bằng GemType (dùng khi boss tự trao hoặc sync).</summary>
+    public void CollectGemByType(GemType gemType, string displayName = null)
+    {
+        int idx = (int)gemType;
+        if (idx < 0 || idx >= GEM_COUNT) return;
+
         if (gemsCollected[idx])
         {
-            Debug.Log($"[GemManager] Ngọc {gemData.gemName} đã thu thập trước đó.");
+            Debug.Log($"[GemManager] Ngọc {displayName ?? gemType.ToString()} đã thu thập trước đó.");
             return;
         }
 
         gemsCollected[idx] = true;
         SaveToPrefs(idx);
+        GameSession.MarkGemCollected(gemType);
 
-        Debug.Log($"[GemManager] Thu thập: {gemData.gemName} ({gemData.gemType})");
+        Debug.Log($"[GemManager] Thu thập: {displayName ?? gemType.ToString()} ({gemType})");
 
         // Thông báo tất cả AncientPedestal trong scene cập nhật UI
         RefreshAllPedestals();
 
         // Kiểm tra đủ 4 ngọc
         CheckAllGemsCollected();
+
+        // Lưu ngay lên MongoDB Cloud Save
+        if (PlayerDataManager.Instance != null)
+            PlayerDataManager.Instance.SaveProgress();
     }
 
     /// <summary>Trả về true nếu ngọc loại này đã thu thập.</summary>
@@ -78,6 +108,7 @@ public class GemManager : MonoBehaviour
             PlayerPrefs.SetInt(PREF_PREFIX + i, 0);
         }
         PlayerPrefs.Save();
+        GameSession.CollectedGems.Clear();
     }
 
     // ─── Internal ─────────────────────────────────────────────────────────────

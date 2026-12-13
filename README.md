@@ -12,7 +12,7 @@ Developed by **Group 6** for **PRU213 (Unity Game Development)** at **FPT Univer
 
 - **Official Landing Page:** [https://game.minhminh24x.me/](https://game.minhminh24x.me/)
 - **Download Game (Windows Build):** [https://game.minhminh24x.me/download](https://game.minhminh24x.me/download)
-- **Player Stats Dashboard (Web Login):** [https://game.minhminh24x.me/login](https://game.minhminh24x.me/login)
+- **Player Stats Dashboard & Account Registration:** [https://game.minhminh24x.me/login](https://game.minhminh24x.me/login) · [Register](https://game.minhminh24x.me/register) · [Leaderboard](https://game.minhminh24x.me/leaderboard)
 
 ---
 
@@ -59,7 +59,7 @@ You awaken as **The Knight (The Vessel)**—a hollow suit of armor embodying the
 - **Cloud Authentication & Persistent Save (`MongoDB Atlas`):**
   - Login/Registration inside Unity (`AuthManager`, `MongoDbManager`, `GameSession`) syncing `Users` and `PlayerProgress` collections directly to MongoDB Atlas.
 - **Companion Web Portal (`WebLading/`):**
-  - Node.js + Express + EJS landing page, game download page, and read-only player profile viewer synced with the same MongoDB Atlas database.
+  - Redesigned Dark Fantasy Node.js + Express + EJS portal featuring the landing page, Windows download page, full **Register / Login / Logout** flow (PBKDF2-SHA256 hash compatible with Unity `PasswordHasher.cs`), Vessel profile dashboard (HP/MP/EXP, RPG stats, 4 Elemental Gems, defeated bosses), and live **Leaderboard**.
 
 ---
 
@@ -157,7 +157,8 @@ All official course submission materials are located in [`PRU213_GROUP06_LocLM_P
 - **Project Report:** [`Report_Unity game.docx`](PRU213_GROUP06_LocLM_PhatNT_ThuanVH_HungTQ/Report_Unity%20game.docx)
 - **Presentation Slides:** [`PRU213_GR06_Present.pptx`](PRU213_GROUP06_LocLM_PhatNT_ThuanVH_HungTQ/PRU213_GR06_Present.pptx)
 - **Project Backlog & Contributions:** [`PRU213_GR06_Backlog.xlsx`](PRU213_GROUP06_LocLM_PhatNT_ThuanVH_HungTQ/PRU213_GR06_Backlog.xlsx)
-- **Video Demo:** `RRU213_GR06_VideoDemo.mp4` *(note: excluded from git commits by `.gitignore` due to `*.mp4` size rules)*
+- **Unity Editor Manual Integration Guide:** [`UNITY_MANUAL_SETUP_GUIDE.md`](UNITY_MANUAL_SETUP_GUIDE.md)
+- **Video Demo:** `RRU213_GR06_VideoDemo.mp4`
 
 ---
 

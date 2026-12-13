@@ -34,6 +34,12 @@ public class CurrencyManager : MonoBehaviour
             // Khởi tạo số dư mặc định
             foreach (CurrencyType type in System.Enum.GetValues(typeof(CurrencyType)))
                 currencyAmounts[type] = 0;
+
+            // Đồng bộ vàng từ Cloud Save nếu đã đăng nhập
+            if (GameSession.IsLoggedIn)
+            {
+                currencyAmounts[CurrencyType.Coin] = GameSession.Coins;
+            }
         }
         else
         {
@@ -79,6 +85,7 @@ public class CurrencyManager : MonoBehaviour
         switch (type)
         {
             case CurrencyType.Coin:
+                GameSession.Coins = currencyAmounts[type];
                 if (coinText != null) coinText.text = currencyAmounts[type].ToString();
                 OnGoldChanged?.Invoke(currencyAmounts[type]); // MỚI: Bắn event
                 break;

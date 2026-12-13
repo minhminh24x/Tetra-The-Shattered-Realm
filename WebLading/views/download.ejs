@@ -1,212 +1,116 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tải Ngay Tetra: The Shattered Realm - Chỉ Dành Cho Siêu Sao</title>
-  <link rel="stylesheet" href="/styles.css">
-  <style>
-    .nav-landing {
-      position: sticky;
-      top: 20px;
-      z-index: 100;
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      padding: 15px 30px;
-      background: rgba(13, 17, 39, 0.8);
-      backdrop-filter: blur(20px);
-      border-radius: 50px;
-      border: 1px solid var(--accent);
-      box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
-      margin-bottom: 40px;
-    }
-    .nav-link {
-      color: var(--text);
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      font-size: 0.85rem;
-      transition: all 0.3s;
-      padding: 8px 18px;
-      border-radius: 25px;
-    }
-    .nav-link:hover {
-      color: #fff;
-      background: var(--accent);
-      box-shadow: 0 0 15px var(--accent);
-    }
-    .download-hero {
-      padding: 80px 20px;
-      text-align: center;
-      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
-    }
-    .req-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-      margin-top: 40px;
-    }
-    .req-item {
-      background: rgba(13, 17, 39, 0.6);
-      border: 1px solid rgba(139, 92, 246, 0.3);
-      padding: 25px;
-      border-radius: 20px;
-      backdrop-filter: blur(10px);
-      transition: 0.3s;
-    }
-    .req-item:hover {
-      border-color: var(--accent2);
-      transform: scale(1.02);
-      box-shadow: 0 0 30px rgba(34, 211, 238, 0.2);
-    }
-    .req-label {
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-bottom: 10px;
-    }
-    .req-val {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .warning-box {
-      margin-top: 50px;
-      padding: 30px;
-      border: 2px dashed #ff0055;
-      background: rgba(255, 0, 85, 0.05);
-      border-radius: 20px;
-      color: #ff0055;
-      font-weight: 900;
-      text-transform: uppercase;
-      animation: blink 1s infinite alternate;
-    }
-    @keyframes blink {
-      from { opacity: 0.5; }
-      to { opacity: 1; }
-    }
-    .download-options {
-      display: flex;
-      justify-content: center;
-      gap: 30px;
-      margin-top: 60px;
-      flex-wrap: wrap;
-    }
-    .dl-card {
-      width: 280px;
-      padding: 40px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
-      border: 1px solid var(--card-border);
-      border-radius: 30px;
-      text-align: center;
-      transition: 0.4s;
-      cursor: pointer;
-    }
-    .dl-card:hover {
-      background: rgba(139, 92, 246, 0.15);
-      border-color: var(--accent);
-      transform: translateY(-10px);
-    }
-    .back-home {
-      display: inline-block;
-      margin-top: 40px;
-      color: var(--muted);
-      font-weight: 700;
-      text-decoration: underline;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <nav class="nav-landing">
-      <a href="/#intro" class="nav-link" id="nav-intro">Cốt Truyện Huyền Thoại</a>
-      <a href="/download" class="nav-link" id="nav-download">Tải Game Ngay</a>
-      <a href="/login" class="nav-link" id="nav-login">Đăng Nhập</a>
-    </nav>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tải Game — Tetra: The Shattered Realm</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("partials/navbar") %>
 
-    <div class="download-hero">
-      <div class="brand-glow" style="font-family: 'Cinzel', serif; font-size: 4rem; margin-bottom: 10px;">DOWNLOAD</div>
-      <p class="hero-subtitle">Cân nhắc kỹ trước khi tải. Phần cứng của bạn có thực sự xứng đáng?</p>
-    </div>
+    <main class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Phiên bản chính thức · Windows Desktop</div>
+          <h1 class="section-title">Tải Tetra: The Shattered Realm</h1>
+          <p class="section-desc">
+            Tải bản cài đặt Windows (.zip), giải nén và đăng nhập bằng tài khoản Cloud Save để đồng bộ toàn bộ chỉ số nhân vật và tiến trình.
+          </p>
+        </div>
 
-    <section class="section-glass">
-      <h2 class="sectionTitle">Yêu Cầu Cấu Hình "Siêu Sao"</h2>
-      <div class="req-grid">
-        <div class="req-item">
-          <div class="req-label">Bộ Vi Xử Lý (CPU)</div>
-          <div class="req-val">Quantum Core i25-15900QK (Yêu cầu làm mát bằng Nitơ lỏng)</div>
+        <% if (notFound) { %>
+          <div class="alert alert-info" style="max-width:780px; margin:0 auto 28px;">
+            Bản build <span class="mono">Tetra_Shattered_Realm_v1.0.zip</span> hiện chưa được tải lên thư mục <span class="mono">WebLading/public/downloads/</span> trên máy chủ này. Vui lòng đặt file build .zip vào thư mục đó để kích hoạt tải trực tiếp.
+          </div>
+        <% } %>
+
+        <div class="grid-3" style="margin-bottom:32px;">
+          <!-- Windows (Active) -->
+          <div class="card" style="border-color: var(--border-glow); grid-column: span 2;">
+            <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:20px;">
+              <div>
+                <span class="status-pill" style="color:var(--success); border-color:rgba(16,185,129,0.4); margin-bottom:14px;">
+                  ● Sẵn sàng cho Windows 10 / 11 (64-bit)
+                </span>
+                <h2 class="font-display" style="margin:0 0 8px; font-size:1.7rem;">Windows Standalone Build</h2>
+                <p style="margin:0 0 18px; color:var(--text-soft);">
+                  Bản phát hành dựng từ <strong>Unity 6000.3.10f1 (URP 2D)</strong>, hỗ trợ đầy đủ lưu tiến trình trực tuyến MongoDB Atlas và xem hồ sơ trực tiếp trên web.
+                </p>
+
+                <div style="display:flex; flex-wrap:wrap; gap:18px; font-size:0.86rem; color:var(--muted); margin-bottom:24px;">
+                  <span>Phiên bản: <strong class="mono" style="color:#fff;">v1.0</strong></span>
+                  <span>Nền tảng: <strong style="color:#fff;">Windows x64</strong></span>
+                  <span>
+                    Dung lượng:
+                    <strong class="mono" style="color:#fff;"><%= buildSizeMB ? buildSizeMB + ' MB' : 'Đang cập nhật' %></strong>
+                  </span>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                  <a href="/download-game/windows" class="btn btn-gold btn-lg">
+                    ⬇ Tải Ngay (.zip)
+                  </a>
+                  <% if (!sessionUser) { %>
+                    <a href="/register" class="btn btn-outline btn-lg">Tạo tài khoản trước khi chơi</a>
+                  <% } else { %>
+                    <a href="/me" class="btn btn-outline btn-lg">Xem hồ sơ của tôi</a>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Platforms -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="section-eyebrow">Nền tảng khác</div>
+              <h3 class="font-display" style="margin:0 0 12px;">macOS &amp; Linux</h3>
+              <p style="font-size:0.9rem; color:var(--muted); margin:0 0 18px;">
+                Phiên bản hiện tại được tối ưu và kiểm thử ưu tiên cho Windows 64-bit. Bạn vẫn có thể mở source Unity <span class="mono">6000.3.10f1</span> để tự build đa nền tảng.
+              </p>
+            </div>
+            <div class="status-pill">Đang lên kế hoạch hỗ trợ</div>
+          </div>
         </div>
-        <div class="req-item">
-          <div class="req-label">Card Đồ Họa (GPU)</div>
-          <div class="req-val">NVIDIA RTX 5090 Ti Super Mega OC (Yêu cầu 2 nguồn 1600W chạy song song)</div>
-        </div>
-        <div class="req-item">
-          <div class="req-label">Bộ Nhớ (RAM)</div>
-          <div class="req-val">256GB Platinum Grade DDR6X (Chất lượng vũ trụ)</div>
-        </div>
-        <div class="req-item">
-          <div class="req-label">Ổ Cứng (SSD)</div>
-          <div class="req-val">10TB NVMe Gen7 SSD (Tốc độ đọc 20,000MB/s - Tải game trong 0.0001s)</div>
-        </div>
-        <div class="req-item">
-          <div class="req-label">Màn Hình</div>
-          <div class="req-val">Super Ultrawide 16K OLED 480Hz (Yêu cầu kính bảo hộ chuyên dụng)</div>
-        </div>
-        <div class="req-item">
-          <div class="req-label">Kết Nối</div>
-          <div class="req-val">Cáp Quang 100Gbps (Kết nối trực tiếp tới vệ tinh NASA)</div>
+
+        <!-- System Requirements & Install Guide -->
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="font-display" style="margin:0 0 18px; color:var(--gold);">Cấu Hình Yêu Cầu</h3>
+            <div class="grid-2" style="gap:12px;">
+              <div class="stat-tile">
+                <div class="stat-tile-label">Hệ điều hành</div>
+                <div style="font-weight:700; margin-top:4px;">Windows 10 / 11 (64-bit)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">CPU</div>
+                <div style="font-weight:700; margin-top:4px;">Intel Core i3 / AMD Ryzen 3 trở lên</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">RAM</div>
+                <div style="font-weight:700; margin-top:4px;">4 GB (Khuyến nghị 8 GB)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">Đồ họa &amp; Ổ cứng</div>
+                <div style="font-weight:700; margin-top:4px;">DirectX 11 · Trống 1 GB</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="font-display" style="margin:0 0 18px; color:var(--cyan);">Hướng Dẫn Cài Đặt &amp; Đăng Nhập</h3>
+            <ol style="margin:0; padding-left:20px; color:var(--text-soft); display:grid; gap:10px; font-size:0.93rem;">
+              <li>Tải tệp nén <span class="mono" style="color:#fff;"><%= buildInfo ? buildInfo.filename : 'Tetra_Shattered_Realm_v1.0.zip' %></span> về máy.</li>
+              <li>Giải nén toàn bộ thư mục bằng <strong>Windows Explorer</strong>, <strong>7-Zip</strong> hoặc <strong>WinRAR</strong> (không chạy trực tiếp bên trong file zip).</li>
+              <li>Chạy tệp thực thi <span class="mono" style="color:var(--gold);">Terra.exe</span> (hoặc <span class="mono" style="color:var(--gold);">Tetra.exe</span>).</li>
+              <li>Đăng nhập bằng tài khoản bạn đã tạo trên web này để tự động đồng bộ tiến trình Cloud Save (Level, Stats, 4 Gems).</li>
+            </ol>
+          </div>
         </div>
       </div>
+    </main>
 
-      <div class="warning-box">
-        CẢNH BÁO: CHÚNG TÔI KHÔNG CHỊU TRÁCH NHIỆM NẾU PC CỦA BẠN BỐC CHÁY HOẶC TỰ PHÁT NỔ KHI CHẠY TETRA. 
-        MỘT SỐ LINH KIỆN CÓ THỂ BỊ BIẾN DẠNG DO SỨC NÓNG TỪ SỰ HOÀN MỸ CỦA GAME.
-      </div>
-    </section>
-
-    <section class="download-options">
-      <div class="dl-card">
-        <div style="font-size: 50px; margin-bottom: 20px;">🪟</div>
-        <h3>Windows Desktop</h3>
-        <p class="muted">Bản chính thức (420GB)</p>
-        <a href="/download-game/windows" class="button glow-pulse" style="margin-top: 20px; display: block;">TẢI NGAY</a>
-      </div>
-      <div class="dl-card" style="opacity: 0.5; filter: grayscale(1);">
-        <div style="font-size: 50px; margin-bottom: 20px;">🍎</div>
-        <h3>macOS / iOS</h3>
-        <p class="muted">Apple không đủ mạnh để chạy game này.</p>
-        <span class="button secondary" style="margin-top: 20px; display: block; cursor: not-allowed;">KHÔNG HỖ TRỢ</span>
-      </div>
-      <div class="dl-card" style="opacity: 0.5; filter: grayscale(1);">
-        <div style="font-size: 50px; margin-bottom: 20px;">🎮</div>
-        <h3>PlayStation / Xbox</h3>
-        <p class="muted">Sony và Microsoft đang xin lỗi vì console quá yếu.</p>
-        <span class="button secondary" style="margin-top: 20px; display: block; cursor: not-allowed;">COMMING IN 2077</span>
-      </div>
-    </section>
-
-    <section class="section-glass" style="margin-top: 60px; padding: 40px; border-color: var(--accent2);">
-      <h2 class="sectionTitle" style="color: var(--accent2);">Hướng Dẫn Giải Nén & Chơi Game</h2>
-      <ol style="color: #cbd5e1; font-size: 1.1rem; line-height: 1.8; margin-left: 20px;">
-        <li style="margin-bottom: 10px;"><strong>Bước 1:</strong> Chuẩn bị sẵn bình chữa cháy bên cạnh PC của bạn.</li>
-        <li style="margin-bottom: 10px;"><strong>Bước 2:</strong> Giải nén file <code style="color: var(--accent2);">Tetra_The_Shattered_Realm_Ultra.zip</code> vừa tải về bằng WinRAR hoặc 7-Zip.</li>
-        <li style="margin-bottom: 10px;"><strong>Bước 3:</strong> Mở thư mục vừa giải nén, tìm file có chữ <strong>.exe</strong> (Ví dụ: <code style="color: #ff0055;">Tetra.exe</code>).</li>
-        <li style="margin-bottom: 10px;"><strong>Bước 4:</strong> Click đúp chuột vào file <strong>.exe</strong> để bắt đầu trò chơi. Nhớ đội mũ bảo hiểm!</li>
-      </ol>
-      <div style="margin-top: 20px; padding: 15px; background: rgba(34, 211, 238, 0.1); border-left: 4px solid var(--accent2); font-style: italic; color: #fff;">
-        Lưu ý: Nếu màn hình của bạn bị chớp tắt liên tục, đó là do game đang đồng bộ hóa với hệ thần kinh trung ương của bạn. Cứ bình tĩnh!
-      </div>
-    </section>
-
-    <div style="text-align: center;">
-      <a href="/" class="back-home">THÔI TÔI SỢ QUÁ, CHO VỀ TRANG CHỦ</a>
-    </div>
-
-    <footer class="footer" style="justify-content: center; opacity: 0.4; margin-top: 100px; padding-bottom: 40px;">
-      <p>&copy; 2026 Tetra: The Shattered Realm. Too powerful for mortal hardware.</p>
-    </footer>
-  </div>
-</body>
+    <%- include("partials/footer") %>
+  </body>
 </html>

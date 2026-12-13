@@ -9,35 +9,65 @@ public class EnemyHealth : MonoBehaviour
 
     [Header("References")]
     [SerializeField] EnemyAnimDriver animDriver;
+    [SerializeField] DamagePopupSpawner popupSpawner;
 
+    public int MaxHP { get; private set; }
     public int CurrentHP { get; private set; }
     public bool IsDead { get; private set; }
-    
+    public float HealthRatio => MaxHP > 0 ? (float)CurrentHP / MaxHP : 0f;
+
     [Header("Boss / Elite Settings")]
     public bool superArmor = false; // Nếu true, không bị giật (Hurt) khi trúng đòn
+    public bool immuneToKnockback = false;
 
     public event Action OnDied;
+    public event Action<int, int> OnHealthChanged;
+
+    private bool _hpInitialized = false;
 
     void Awake()
     {
         if (animDriver == null)
             animDriver = GetComponent<EnemyAnimDriver>();
+        if (popupSpawner == null)
+            popupSpawner = GetComponent<DamagePopupSpawner>();
     }
 
     void Start()
     {
-        if (data != null)
-            CurrentHP = data.maxHP;
-        else
-            CurrentHP = 30; // fallback
+        if (!_hpInitialized)
+        {
+            MaxHP = data != null ? data.maxHP : 30;
+            CurrentHP = MaxHP;
+            _hpInitialized = true;
+            OnHealthChanged?.Invoke(CurrentHP, MaxHP);
+        }
+    }
+
+    /// <summary>Ghi đè MaxHP (dùng cho Void Boss variant 70% HP hoặc Boss scale).</summary>
+    public void OverrideMaxHP(int newMaxHP)
+    {
+        MaxHP = Mathf.Max(1, newMaxHP);
+        CurrentHP = MaxHP;
+        _hpInitialized = true;
+        OnHealthChanged?.Invoke(CurrentHP, MaxHP);
     }
 
     public void TakeDamage(int amount)
     {
+        TakeDamage(amount, false);
+    }
+
+    public void TakeDamage(int amount, bool isCrit)
+    {
         if (IsDead) return;
         if (amount <= 0) return;
 
-        CurrentHP -= amount;
+        CurrentHP = Mathf.Max(0, CurrentHP - amount);
+        OnHealthChanged?.Invoke(CurrentHP, MaxHP);
+
+        if (popupSpawner != null)
+            popupSpawner.ShowDamage(amount, isCrit);
 
         if (CurrentHP > 0)
         {
@@ -57,9 +87,13 @@ public class EnemyHealth : MonoBehaviour
         // Animation
         if (animDriver != null) animDriver.PlayDie();
 
-        // Cho EXP
+        // Cập nhật thống kê Cloud Save
+        GameSession.EnemiesKilled++;
         if (data != null)
         {
+            GameSession.Score += Mathf.Max(10, data.expReward * 10);
+
+            // Cho EXP
             var player = GameObject.FindGameObjectWithTag("Player");
             if (player != null)
             {

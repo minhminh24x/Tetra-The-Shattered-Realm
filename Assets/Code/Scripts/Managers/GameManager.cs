@@ -60,6 +60,13 @@ public class GameManager : MonoBehaviour
         {
             player.transform.position = lastCheckpointPosition;
             Debug.Log("Respawn checkpoint position: " + lastCheckpointPosition);
+
+            var ph = player.GetComponent<PlayerHealth>();
+            if (ph != null)
+            {
+                ph.Revive();
+            }
+
             var damageable = player.GetComponent<Damageable>();
             if (damageable != null)
             {
@@ -86,6 +93,12 @@ public class GameManager : MonoBehaviour
         {
             player.transform.position = lastCheckpointPosition;
 
+            var ph = player.GetComponent<PlayerHealth>();
+            if (ph != null)
+            {
+                ph.Revive();
+            }
+
             var damageable = player.GetComponent<Damageable>();
             if (damageable != null)
             {
@@ -107,12 +120,16 @@ public class GameManager : MonoBehaviour
 
     public void SavePlayer(Vector3 position)
     {
-        // Cập nhật tọa độ vào GameSession hoặc trực tiếp gọi save
-        Debug.Log($"Saving player at {position}");
-        // Giả sử ta muốn lưu tọa độ này vào GameSession trước khi scene load
-        GameSession.ToDocument(); // ToDocument tự tìm player và lấy stats
-        // Trong project này, việc Save thực sự thường được gọi qua SaveGameManager (nếu có)
-        // Hoặc đơn giản là log để không lỗi build.
+        SetCheckpoint(position);
+        Debug.Log($"[GameManager] Saving player at {position}");
+        if (PlayerDataManager.Instance != null)
+        {
+            PlayerDataManager.Instance.SaveProgress();
+        }
+        else
+        {
+            GameSession.ToDocument();
+        }
     }
 
     // Đảm bảo giải phóng event khi đóng game

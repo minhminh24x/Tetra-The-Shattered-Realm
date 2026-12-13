@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bảng Xếp Hạng — Tetra: The Shattered Realm</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("partials/navbar") %>
+
+    <main class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Hall of Vessels</div>
+          <h1 class="section-title">Bảng Xếp Hạng Aethelgard</h1>
+          <p class="section-desc">
+            Vinh danh các chiến binh sở hữu điểm số cao nhất và hành trình khôi phục Tetra Core trên máy chủ Cloud Save.
+          </p>
+        </div>
+
+        <div class="card">
+          <% if (!leaderboard || leaderboard.length === 0) { %>
+            <p style="color:var(--muted); margin:0; text-align:center;">Chưa có dữ liệu xếp hạng.</p>
+          <% } else { %>
+            <div class="table-wrap">
+              <table class="rank-table">
+                <thead>
+                  <tr>
+                    <th>Hạng</th>
+                    <th>Chiến binh</th>
+                    <th>Level</th>
+                    <th>Viên Ngọc</th>
+                    <th>Quái hạ gục</th>
+                    <th>Trạng thái</th>
+                    <th>Điểm số</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% leaderboard.forEach((row, idx) => { %>
+                    <tr>
+                      <td><span class="rank-badge rank-<%= idx + 1 %>">#<%= idx + 1 %></span></td>
+                      <td><strong><%= row.username %></strong></td>
+                      <td class="mono">Lv.<%= row.level %></td>
+                      <td class="mono"><%= row.gemsCount %> / 4</td>
+                      <td class="mono"><%= row.enemiesKilled %></td>
+                      <td>
+                        <% if (row.tetraCoreRestored) { %>
+                          <span class="status-pill" style="color:var(--gold); border-color:rgba(234,179,84,0.45);">★ Tetra Core Restored</span>
+                        <% } else { %>
+                          <span class="status-pill">Đang chinh phục</span>
+                        <% } %>
+                      </td>
+                      <td class="mono" style="color:var(--gold); font-weight:700;"><%= row.score.toLocaleString('en-US') %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </main>
+
+    <%- include("partials/footer") %>
+  </body>
+</html>

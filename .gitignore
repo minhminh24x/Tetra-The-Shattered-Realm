@@ -191,3 +191,5 @@ $RECYCLE.BIN/
 *.p12
 *.pfx
 secrets.json
+[Aa]ssets/StreamingAssets/db_config.json
+[Aa]ssets/StreamingAssets/db_config.json.meta

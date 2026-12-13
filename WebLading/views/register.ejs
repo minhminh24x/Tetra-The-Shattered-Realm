@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký — Tetra: The Shattered Realm</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include("partials/navbar") %>
+
+    <main class="container auth-wrapper">
+      <div class="auth-shell">
+        <aside class="auth-aside">
+          <div>
+            <span class="status-pill">
+              <span class="user-dot" style="background: <%= mongoEnabled ? 'var(--success)' : 'var(--gold)' %>;"></span>
+              <%= mongoEnabled ? 'Đồng bộ trực tiếp Unity Cloud' : 'Lưu cục bộ (Local Mode)' %>
+            </span>
+            <h2>Khởi Tạo The Vessel</h2>
+            <p style="color:var(--text-soft); margin:0; font-size:0.94rem;">
+              Tạo tài khoản một lần để sử dụng chung trên cả trang web và trong game <strong>Tetra: The Shattered Realm</strong>.
+            </p>
+
+            <ul class="auth-checklist">
+              <li><span class="icon">◈</span> Tự động khởi tạo hồ sơ nhân vật Level 1 với 100 HP, 50 MP, 10 STR, 5 AGI.</li>
+              <li><span class="icon">◈</span> Lưu giữ tiến trình tự động qua Checkpoint, khi hạ Boss và khi thoát game.</li>
+              <li><span class="icon">◈</span> Ghi tên lên Bảng Vinh Danh khi chinh phục The Void Keep.</li>
+            </ul>
+          </div>
+
+          <div style="margin-top:28px; padding-top:18px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--muted);">
+            Mật khẩu được băm an toàn bằng <span class="mono">PBKDF2-SHA256</span> (100,000 vòng).
+          </div>
+        </aside>
+
+        <section class="auth-panel">
+          <div class="auth-tabs">
+            <a href="/login" class="auth-tab">Đăng nhập</a>
+            <a href="/register" class="auth-tab active">Đăng ký mới</a>
+          </div>
+
+          <% if (error) { %>
+            <div class="alert alert-error"><%= error %></div>
+          <% } %>
+
+          <form method="POST" action="/register" id="registerForm">
+            <div class="form-group">
+              <label class="form-label" for="username">Tên đăng nhập (3–24 ký tự)</label>
+              <input
+                id="username"
+                name="username"
+                class="form-input"
+                value="<%= username %>"
+                placeholder="vd: knight_aethelgard"
+                minlength="3"
+                maxlength="24"
+                pattern="[a-zA-Z0-9_.\-]{3,24}"
+                autocomplete="username"
+                required
+                autofocus
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email (tùy chọn)</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                class="form-input"
+                value="<%= email %>"
+                placeholder="ban@example.com"
+                autocomplete="email"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <div class="input-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  class="form-input"
+                  placeholder="Nhập mật khẩu"
+                  minlength="6"
+                  autocomplete="new-password"
+                  required
+                  style="padding-right: 68px;"
+                />
+                <button type="button" class="toggle-pass" data-toggle-target="password">Hiện</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Xác nhận mật khẩu</label>
+              <div class="input-wrap">
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  class="form-input"
+                  placeholder="Nhập lại mật khẩu"
+                  minlength="6"
+                  autocomplete="new-password"
+                  required
+                  style="padding-right: 68px;"
+                />
+                <button type="button" class="toggle-pass" data-toggle-target="confirmPassword">Hiện</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-lg btn-full" style="margin-top:6px;">
+              ✦ Tạo Tài Khoản Vessel
+            </button>
+          </form>
+
+          <p style="text-align:center; font-size:0.86rem; color:var(--muted); margin:22px 0 0;">
+            Đã có tài khoản?
+            <a href="/login" style="color:var(--gold); font-weight:700;">Đăng nhập ngay</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <%- include("partials/footer") %>
+
+    <script>
+      document.querySelectorAll('[data-toggle-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-target'));
+          if (!input) return;
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.textContent = isPwd ? 'Ẩn' : 'Hiện';
+        });
+      });
+    </script>
+  </body>
+</html>

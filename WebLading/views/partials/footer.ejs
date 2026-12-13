@@ -1,0 +1,19 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong style="color:#fff;">Tetra: The Shattered Realm</strong> — PRU213 Final Project (Group 6, FPT University Cantho)
+      <div style="font-size:0.78rem; margin-top:4px;">Le Minh Loc · Tran Quoc Hung · Nguyen Tan Phat · Vo Hoang Thuan</div>
+    </div>
+    <div class="footer-links">
+      <a href="/">Trang chủ</a>
+      <a href="/download">Tải Windows</a>
+      <a href="/leaderboard">Bảng xếp hạng</a>
+      <% if (sessionUser) { %>
+        <a href="/me">Hồ sơ của tôi</a>
+      <% } else { %>
+        <a href="/login">Đăng nhập</a>
+        <a href="/register">Đăng ký</a>
+      <% } %>
+    </div>
+  </div>
+</footer>
